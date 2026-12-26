@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentPredictor — linear regression from scratch</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <p class="eyebrow">Machine learning, implemented from scratch</p>
+      <h1>🏠 RentPredictor</h1>
+      <p class="tagline">A linear-regression model written in plain JavaScript — no ML libraries. It learns what drives student rent by gradient descent, explains every dollar of its prediction, and is graded only on listings it never trained on.</p>
+      <p class="synthetic-note"><strong>Honest data note:</strong> the 160 listings are <strong>synthetic demo data</strong>, generated from a disclosed formula (see “How it works”), not real Kingston listings. The metrics below describe this synthetic dataset only.</p>
+    </header>
+
+    <section class="stats" aria-label="Model statistics">
+      <div class="stat"><strong id="stat-dataset">—</strong><span>synthetic listings</span></div>
+      <div class="stat"><strong id="stat-train">—</strong><span>training listings</span></div>
+      <div class="stat"><strong id="stat-test">—</strong><span>held-out test listings</span></div>
+      <div class="stat highlight"><strong id="stat-r2">—</strong><span>held-out R²</span></div>
+      <div class="stat highlight"><strong id="stat-mae">—</strong><span>held-out avg. error (MAE)</span></div>
+    </section>
+
+    <div class="layout">
+      <section class="card" aria-label="Predict a rent">
+        <h2>Predict a rent</h2>
+
+        <div class="control">
+          <label for="bedrooms">Bedrooms <output id="bedrooms-out"></output></label>
+          <input id="bedrooms" type="range" min="1" max="6" step="1" />
+        </div>
+        <div class="control">
+          <label for="distanceKm">Distance to campus <output id="distanceKm-out"></output></label>
+          <input id="distanceKm" type="range" min="0" max="10" step="0.1" />
+        </div>
+        <div class="control">
+          <label for="bathrooms">Bathrooms <output id="bathrooms-out"></output></label>
+          <input id="bathrooms" type="range" min="1" max="4" step="1" />
+        </div>
+        <div class="toggles">
+          <label class="toggle"><input id="furnished" type="checkbox" /> Furnished</label>
+          <label class="toggle"><input id="utilities" type="checkbox" /> Utilities included</label>
+        </div>
+
+        <div class="result" aria-live="polite">
+          <span>Predicted monthly rent (whole unit)</span>
+          <strong id="prediction">—</strong>
+        </div>
+
+        <h3>Where every dollar comes from</h3>
+        <ul id="breakdown" class="breakdown"></ul>
+        <p class="hint">Base rent plus each feature's learned effect adds up exactly to the prediction — that is the whole model, nothing hidden.</p>
+      </section>
+
+      <div class="side">
+        <section class="card" aria-label="Learned effects">
+          <h2>What the model learned</h2>
+          <ul id="coefficients" class="coefficients"></ul>
+          <p class="hint">Each number is a learned coefficient, converted back from standardized weights into plain dollars per unit.</p>
+        </section>
+
+        <section class="card" aria-label="Held-out evaluation">
+          <h2>Held-out test: actual vs predicted</h2>
+          <canvas id="scatter" width="520" height="380" role="img" aria-label="Scatter plot of actual versus predicted rent for held-out listings"></canvas>
+          <p class="hint">Each dot is one of the <strong id="test-count">—</strong> listings held out of training. Dots on the dashed line are perfect predictions.</p>
+        </section>
+
+        <section class="card" aria-label="Training loss">
+          <h2>Training: loss over epochs</h2>
+          <canvas id="loss" width="520" height="220" role="img" aria-label="Training loss curve over gradient descent epochs"></canvas>
+          <p class="hint" id="loss-note">—</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="card how" aria-label="How it works">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <div>
+          <h3>1. One equation</h3>
+          <p>The model is a single line in five variables:</p>
+          <p class="formula">rent ≈ base + c₁·bedrooms + c₂·distance + c₃·furnished + c₄·utilities + c₅·bathrooms</p>
+          <p>Learning means finding the six numbers (base + five coefficients) that best fit the training listings.</p>
+        </div>
+        <div>
+          <h3>2. Gradient descent</h3>
+          <p>Start with every weight at zero. Measure the error (mean squared error), take its partial derivative with respect to each weight, and nudge each weight a small step downhill. Repeat 2,000 times — the loss curve above is that process. It is calculus doing the learning.</p>
+        </div>
+        <div>
+          <h3>3. Standardization</h3>
+          <p>Bedrooms run 1–5 while rent runs into thousands, so features and target are rescaled to mean 0, spread 1 before training. That makes every gradient a similar size, so descent converges quickly and evenly. Coefficients are converted back to dollars afterwards.</p>
+        </div>
+        <div>
+          <h3>4. Honest evaluation</h3>
+          <p>Every fourth listing is held out before training. R² and average error are measured only on those unseen listings, so the model is not grading its own homework.</p>
+        </div>
+        <div>
+          <h3>5. Synthetic data, disclosed</h3>
+          <p>The listings were generated from a known formula — $850 base, +$420/bedroom, −$110/km, +$180 furnished, +$150 utilities, +$260/bathroom, plus random noise (sd $120) — with a fixed seed, so results reproduce exactly. Comparing the learned coefficients above with this ground truth shows how well regression recovers a hidden formula from noisy data.</p>
+        </div>
+        <div>
+          <h3>6. Limits</h3>
+          <p>A straight-line model cannot capture interactions (“furnished matters more near campus”) or neighbourhood effects, and synthetic data is tidier than real listings. Real rents would need real data and probably more features — the training code would not change.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Vanilla HTML, CSS &amp; JavaScript — no framework, no ML library, no build step. Dataset is synthetic demo data, not real listings.
+    </footer>
+  </main>
+  <script src="data.js"></script>
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
